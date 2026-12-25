@@ -1,0 +1,1508 @@
+/* ============================================================================
+   1. HEADER / NAVBAR (Transparent over Hero + Sticky Solid Black After Scroll)
+   ============================================================================ */
+.navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 82px;
+  display: flex;
+  align-items: center;
+  background: transparent;
+}
+
+.navbar--scrolled {
+  position: fixed;
+  background: var(--ink);
+  height: 66px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  animation: navDrop 220ms ease;
+}
+
+@keyframes navDrop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.navbar__inner {
+  width: min(88%, 1280px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.navbar__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: color 280ms ease, transform var(--transition-base);
+}
+
+.navbar__logo:hover {
+  transform: scale(1.06);
+}
+
+.navbar--scrolled .navbar__logo {
+  color: var(--paper);
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3.8vw, 56px);
+  list-style: none;
+}
+
+.navbar__link {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--paper);
+  letter-spacing: 0.02em;
+  position: relative;
+  padding-block: 4px;
+  transition: opacity var(--transition-base);
+}
+
+.navbar__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  background: var(--paper);
+  transition: width var(--transition-base);
+}
+
+.navbar__link:hover::after {
+  width: 100%;
+}
+
+.navbar__cta {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 12px 28px;
+  border-radius: 30px;
+  transition: transform var(--transition-base), background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.navbar__cta:hover {
+  transform: translateY(-2px);
+  background: var(--page);
+}
+
+.navbar__toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper);
+}
+
+.mobile-menu {
+  display: none;
+}
+
+/* ============================================================================
+   2. HERO — Asymmetric Diagonal Split (Desktop) & Misty Dusk Variant (Mobile)
+   ============================================================================ */
+.hero {
+  position: relative;
+  min-height: min(100vh, 960px);
+  height: clamp(680px, 56vw, 960px);
+  background-color: var(--page);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.hero__black-wedge {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ink);
+  clip-path: var(--hero-cut);
+  z-index: 1;
+}
+
+.hero__portrait-wrap {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hero-cut);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero__portrait {
+  position: absolute;
+  right: 2.5%;
+  bottom: 0;
+  height: 92%;
+  width: auto;
+  max-width: 56%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: contrast(1.03) saturate(0.96);
+}
+
+.hero__portrait-note {
+  position: absolute;
+  right: 4.5%;
+  bottom: 24px;
+  z-index: 4;
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+  max-width: 150px;
+}
+
+.hero__container {
+  position: relative;
+  z-index: 3;
+  width: min(88%, 1280px);
+  margin-inline: auto;
+  padding-top: 40px;
+}
+
+.hero__content {
+  max-width: 44%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero__greeting {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 22px;
+}
+
+.hero__name {
+  font-family: var(--font-heading);
+  font-size: clamp(2.75rem, 4.6vw, 5rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.hero__role {
+  font-family: var(--font-heading);
+  font-size: clamp(1.0625rem, 1.4vw, 1.5625rem);
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: clamp(48px, 6vw, 96px);
+}
+
+.hero__socials {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Sharp-cornered #C4C4C4 social tiles matching Figma */
+.hero__social-tile {
+  width: 56px;
+  height: 52px;
+  background-color: var(--tile);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: transform var(--transition-base), background-color var(--transition-base),
+    color var(--transition-base), box-shadow var(--transition-base);
+}
+
+.hero__social-tile:hover {
+  transform: translateY(-3px);
+  background-color: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.26);
+}
+
+.hero__social-tile svg {
+  width: 28px;
+  height: 28px;
+}
+
+.hero__mobile-bg {
+  display: none;
+}
+
+.hero__mobile-content {
+  display: none;
+}
+
+/* ============================================================================
+   3. IT BERRIES — Dark Featured Panel (#1D1D1D) w/ Tilted IT Watermark
+   ============================================================================ */
+.berries {
+  position: relative;
+  background-color: var(--dark-panel);
+  color: var(--paper);
+  padding: 58px 0;
+  overflow: hidden;
+}
+
+.berries__watermark {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  transform: translateY(-50%) rotate(24deg);
+  width: 310px;
+  height: 310px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.berries__inner {
+  position: relative;
+  z-index: 2;
+  width: min(88%, 1280px);
+  margin-inline: auto;
+}
+
+.berries__text-col {
+  max-width: 72%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.berries__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.berries__desc {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88);
+  max-width: 960px;
+}
+
+/* ============================================================================
+   4. ABOUT ME + SERVICES (DESIGN / DEVELOPMENT / MAINTENANCE)
+   ============================================================================ */
+.about {
+  padding: 132px 0 84px;
+  text-align: center;
+}
+
+.about__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 54px;
+  margin-bottom: 72px;
+}
+
+.about__intro {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: #1f1f1f;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.about__expanded {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: #2c2c2c;
+  max-width: 720px;
+  margin-inline: auto;
+  white-space: pre-line;
+  padding-top: 8px;
+}
+
+.about__divider {
+  margin: 68px auto 96px;
+}
+
+/* 2-col top row + centered bottom row matching Figma */
+.services-grid {
+  max-width: 1040px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: clamp(48px, 7vw, 110px);
+  row-gap: 72px;
+}
+
+.service-card {
+  position: relative;
+  text-align: left;
+  padding-left: 38px;
+  padding-top: 12px;
+}
+
+.service-card--centered {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-width: 465px;
+  width: 100%;
+}
+
+.service-card__icon {
+  position: absolute;
+  left: -4px;
+  top: -16px;
+  width: 76px;
+  height: 76px;
+  color: var(--service-icon);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.service-card__title {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.service-card__desc {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.65;
+  color: #1f1f1f;
+}
+
+.about__bottom-divider {
+  margin-top: 96px;
+}
+
+/* ============================================================================
+   5. SKILLS — 4-Column Centered Grid (USING NOW / LEARNING / OTHER SKILLS)
+   ============================================================================ */
+.skills {
+  padding: 80px 0 138px;
+}
+
+.skills__header {
+  text-align: center;
+  margin-bottom: 74px;
+}
+
+.skills__groups {
+  width: min(88%, var(--skills-max));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 82px;
+}
+
+.skills__group-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 56px;
+}
+
+.skills__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: clamp(28px, 5vw, 72px);
+  row-gap: 60px;
+}
+
+.skill-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  text-align: center;
+  transition: transform var(--transition-base);
+}
+
+.skill-item:hover {
+  transform: translateY(-4px);
+}
+
+.skill-item__icon {
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.skill-item__icon svg {
+  width: 78px;
+  height: 78px;
+}
+
+.skill-item__name {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  line-height: 1.3;
+  white-space: pre-line;
+}
+
+/* ============================================================================
+   6. PORTFOLIO — Misty Mountain Banner, Filter Bar & Gapless 3x2 Grid
+   ============================================================================ */
+.portfolio {
+  width: 100%;
+  background-color: var(--dark-bar);
+}
+
+.portfolio__banner {
+  position: relative;
+  height: 300px;
+  background-image: url('/images/portfolio-banner.jpg');
+  background-size: cover;
+  background-position: center 42%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio__banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.portfolio__banner .boxed-title {
+  position: relative;
+  z-index: 1;
+}
+
+/* Filter Bar */
+.portfolio__filter-bar {
+  background-color: var(--dark-bar);
+  height: 108px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio__tabs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portfolio__tab {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+  padding: 14px 48px;
+  border-bottom: 1px solid var(--muted-dark);
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.portfolio__tab:hover {
+  color: var(--page);
+}
+
+.portfolio__tab--active {
+  color: #fffbfb;
+  border-bottom: 2px solid #ffffff;
+}
+
+/* Gapless 3x2 Grid */
+.portfolio__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+
+.project-tile {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  min-height: 300px;
+  overflow: hidden;
+  background-color: #111111;
+}
+
+.project-tile__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease;
+}
+
+.project-tile__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.62);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 28px;
+  color: var(--paper);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.project-tile:hover .project-tile__overlay,
+.project-tile:focus-within .project-tile__overlay,
+.project-tile--always-overlay .project-tile__overlay {
+  opacity: 1;
+}
+
+.project-tile:hover .project-tile__img {
+  transform: scale(1.05);
+}
+
+.project-tile__tags {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 10px;
+}
+
+.project-tile__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--paper);
+  margin-bottom: 12px;
+}
+
+.project-tile__desc {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 310px;
+  margin-bottom: 22px;
+}
+
+.project-tile__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.portfolio__empty {
+  grid-column: 1 / -1;
+  padding: 80px 24px;
+  text-align: center;
+  color: var(--page);
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+.portfolio__bottom-bar {
+  background-color: var(--dark-bar);
+  padding: 26px 16px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #fffbfb;
+}
+
+/* ============================================================================
+   7. CONTACT — Boxed Title, Intro, Divider & Heavy L-Rule Form
+   ============================================================================ */
+.contact {
+  padding: 132px 0 100px;
+  text-align: center;
+}
+
+.contact__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 54px;
+  margin-bottom: 48px;
+}
+
+.contact__intro {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: #1f1f1f;
+  max-width: 680px;
+  margin-inline: auto;
+}
+
+.contact__divider {
+  margin-bottom: 84px;
+}
+
+.contact__form {
+  width: min(90%, var(--contact-max));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.contact__field {
+  text-align: left;
+}
+
+/* Signature 5px black Left + Bottom L-border */
+.contact__input,
+.contact__textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-left: 5px solid var(--ink);
+  border-bottom: 5px solid var(--ink);
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  transition: background-color var(--transition-base), padding-left var(--transition-base);
+}
+
+.contact__input::placeholder,
+.contact__textarea::placeholder {
+  color: #8b8b8b;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.contact__input:focus,
+.contact__textarea:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.45);
+  padding-left: 22px;
+}
+
+.contact__textarea {
+  min-height: 184px;
+  resize: none;
+}
+
+.contact__submit-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.contact__submit-wrap .bar-btn {
+  padding: 12px 54px;
+  border-inline-width: 3px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.contact__feedback {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 14px 20px;
+  border-left: 5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.65);
+  text-align: left;
+}
+
+.contact__feedback--success {
+  border-left-color: var(--success);
+  color: var(--success);
+}
+
+.contact__feedback--error {
+  border-left-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ============================================================================
+   8. FOOTER — #1A1A1A Dark Band w/ Back to Top, 4 Socials & Copyright
+   ============================================================================ */
+.footer {
+  background-color: var(--dark-bar);
+  color: var(--paper);
+  padding: 64px 24px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 36px;
+}
+
+.footer__top-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--paper);
+  transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.footer__top-btn:hover {
+  transform: translateY(-4px);
+  opacity: 0.85;
+}
+
+.footer__socials {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.footer__social-link {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper);
+  transition: transform var(--transition-base), opacity var(--transition-base);
+}
+
+.footer__social-link:hover {
+  transform: translateY(-3px);
+  opacity: 0.75;
+}
+
+.footer__social-link svg {
+  width: 28px;
+  height: 28px;
+}
+
+.footer__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer__copyright {
+  font-family: 'Nunito', var(--font-body);
+  font-size: 1.0625rem;
+  color: var(--paper);
+}
+
+.footer__copyright strong {
+  font-weight: 700;
+}
+
+.footer__sub-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.footer__admin-btn {
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.75rem;
+  transition: color var(--transition-base);
+}
+
+.footer__admin-btn:hover {
+  color: var(--paper);
+}
+
+/* ============================================================================
+   9. MODALS — Case Study Modal & Admin CMS Drawer
+   ============================================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.76);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 760px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--page-light);
+  color: var(--ink);
+  border: 6px solid var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal-card--wide {
+  width: min(100%, 920px);
+}
+
+.modal-card__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  background: var(--ink);
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  transition: background-color var(--transition-base);
+}
+
+.modal-card__close:hover {
+  background: #333333;
+}
+
+.modal-card__media {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-bottom: 5px solid var(--ink);
+}
+
+.modal-card__body {
+  padding: 28px 36px 32px;
+}
+
+.modal-card__kicker {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+  margin-bottom: 8px;
+}
+
+.modal-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+}
+
+.modal-card__text {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: #222222;
+  white-space: pre-line;
+  margin-bottom: 24px;
+}
+
+.modal-card__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.modal-card__chip {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px solid var(--ink);
+  padding: 5px 12px;
+  background: var(--paper);
+}
+
+.modal-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+/* Admin CMS Panel */
+.admin-tabs {
+  display: flex;
+  border-bottom: 4px solid var(--ink);
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.admin-tab {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 12px 20px;
+  color: var(--muted-dark);
+  border-bottom: 4px solid transparent;
+  margin-bottom: -4px;
+}
+
+.admin-tab--active {
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom-color: var(--ink);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.admin-input {
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+}
+
+.admin-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.admin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-item {
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.admin-item__meta {
+  font-size: 0.78rem;
+  color: var(--muted-dark);
+  margin-bottom: 6px;
+}
+
+.admin-item__actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-mini-btn {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  background: transparent;
+}
+
+.admin-mini-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.admin-mini-btn--danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.admin-mini-btn--danger:hover {
+  background: var(--danger);
+  color: var(--paper);
+}
+
+/* ============================================================================
+   10. RESPONSIVE BREAKPOINTS (Tablet & Mobile matching Figma MOBILE frame)
+   ============================================================================ */
+@media (max-width: 1024px) {
+  .skills__grid {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 40px;
+  }
+
+  .portfolio__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .berries__text-col {
+    max-width: 82%;
+  }
+
+  .berries__watermark {
+    right: -40px;
+    width: 240px;
+    height: 240px;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Pinned Black Top Bar w/ White TG Logo + Hamburger */
+  .navbar {
+    height: 58px;
+    background: var(--ink);
+  }
+
+  .navbar__logo {
+    color: var(--paper);
+  }
+
+  .navbar__links {
+    display: none;
+  }
+
+  .navbar__toggle {
+    display: inline-flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 58px;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.94);
+    z-index: 99;
+    transform: translateY(-120%);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .mobile-menu--open {
+    transform: translateY(0);
+  }
+
+  .mobile-menu__link {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--paper);
+    text-align: center;
+    padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .mobile-menu__cta {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--paper);
+    text-align: center;
+    padding: 20px;
+  }
+
+  /* Mobile Misty Dusk Hero Variant matching Figma MOBILE frame */
+  .hero {
+    min-height: 100svh;
+    height: 680px;
+    background-color: var(--dark-bar);
+  }
+
+  .hero__black-wedge,
+  .hero__portrait-wrap,
+  .hero__portrait-note,
+  .hero__container {
+    display: none;
+  }
+
+  .hero__mobile-bg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.68);
+  }
+
+  .hero__mobile-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 72px 24px 36px;
+    color: var(--paper);
+  }
+
+  .hero__mobile-greeting {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .hero__mobile-role {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero__mobile-divider {
+    color: var(--paper);
+    margin-bottom: 32px;
+  }
+
+  .hero__mobile-socials {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .hero__mobile-social {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--paper);
+    color: var(--paper);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero__mobile-social svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .berries {
+    padding: 48px 0;
+  }
+
+  .berries__text-col {
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .berries__watermark {
+    opacity: 0.45;
+    right: -80px;
+    width: 200px;
+    height: 200px;
+  }
+
+  .about,
+  .contact {
+    padding: 88px 0 68px;
+  }
+
+  .boxed-title {
+    padding: 12px 28px 12px calc(28px + 0.3em);
+    border-width: 5px;
+    letter-spacing: 0.24em;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+    row-gap: 52px;
+  }
+
+  .service-card--centered {
+    grid-column: auto;
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .skills {
+    padding: 64px 0 92px;
+  }
+
+  .skills__grid {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 24px;
+    row-gap: 42px;
+  }
+
+  .portfolio__banner {
+    height: 220px;
+  }
+
+  .portfolio__tab {
+    padding: 12px 24px;
+    font-size: 0.8125rem;
+  }
+
+  .portfolio__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-tile {
+    min-height: 250px;
+  }
+
+  .modal-card__body {
+    padding: 24px 20px 32px;
+  }
+
+  .admin-row {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__sub-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer__sub-dot {
+    display: none;
+  }
+
+  .footer__admin-btn {
+    white-space: nowrap;
+  }
+}
+
+/* ============================================================================
+   11. ENHANCED CMS, SCROLL-SPY & VALIDATION STYLES
+   ============================================================================ */
+.navbar__link--active::after {
+  width: 100%;
+}
+
+.contact__counter {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted-dark);
+  text-align: right;
+  letter-spacing: 0.04em;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.admin-stat {
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-stat__label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+}
+
+.admin-stat__value {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-mini-btn--active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.admin-search {
+  min-width: 220px;
+  flex: 1;
+  max-width: 300px;
+  padding: 8px 12px;
+}
+
+.admin-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+}
+
+.admin-badge--unread {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.admin-badge--archived {
+  opacity: 0.6;
+}
+
+.admin-section-heading {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+  margin-top: 8px;
+}
+
+.admin-subbox {
+  border: 2px solid var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 14px 16px;
+}
+
+.admin-checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+  min-height: 40px;
+}
+
+.admin-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.admin-checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink);
+}
+
+.admin-icon-preview {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-icon-preview .skill-item__icon {
+  width: 34px;
+  height: 34px;
+}
+
+.admin-icon-preview .skill-item__icon svg {
+  width: 34px;
+  height: 34px;
+}
+
+@media (max-width: 768px) {
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-search {
+    max-width: none;
+  }
+}

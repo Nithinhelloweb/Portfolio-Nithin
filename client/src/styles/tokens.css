@@ -1,0 +1,29 @@
+:root {
+  /* Core Palette — Tomasz Gajda Figma Template */
+  --ink: #000000;
+  --page: #d7d7d7;
+  --page-light: #f2f2f2;
+  --paper: #ffffff;
+  --muted: #909090;
+  --muted-dark: #7c7c7c;
+  --tile: #c4c4c4;
+  --dark-bar: #1a1a1a;
+  --dark-panel: #1d1d1d;
+  --service-icon: #bdbdbd;
+  --danger: #b91c1c;
+  --success: #166534;
+
+  /* Typography */
+  --font-display: 'Montserrat', 'Raleway', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Raleway', 'Montserrat', system-ui, -apple-system, sans-serif;
+  --font-body: 'Open Sans', system-ui, -apple-system, sans-serif;
+
+  /* Layout Metrics */
+  --container-max: 1120px;
+  --skills-max: 860px;
+  --contact-max: 609px;
+  --slant-top: 49.7%;
+  --slant-bot: 40.3%;
+  --hero-cut: polygon(var(--slant-top) 0, 100% 0, 100% 100%, var(--slant-bot) 100%);
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
