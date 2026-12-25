@@ -1,19 +1,13 @@
 {
-  "name": "portfolio-tomasz-gajda-mern",
-  "version": "1.0.0",
+  "name": "nithinprabu-portfolio-static",
+  "version": "2.0.0",
   "private": true,
-  "description": "Pixel-accurate MERN + TypeScript conversion of the Portfolio — Tomasz Gajda (Community) Figma template",
+  "description": "Static React + TypeScript portfolio for Nithinprabu V — Founder @ Nuvam Infotech Pvt Ltd (zero server required)",
   "scripts": {
-    "dev": "concurrently -k -n SERVER,CLIENT -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
-    "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
-    "build": "npm --prefix server run build && npm --prefix client run build",
-    "start": "npm --prefix server start",
-    "seed": "npm --prefix server run seed",
-    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck",
-    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
+    "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client install --include=dev && npm --prefix client run build",
+    "preview": "npm --prefix client run preview",
+    "typecheck": "npm --prefix client run typecheck",
+    "install:all": "npm --prefix client install --include=dev"
   }
 }

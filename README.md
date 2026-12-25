@@ -1,72 +1,55 @@
-# Portfolio — Nithinprabu V (MERN Stack + TypeScript)
+# Portfolio — Nithinprabu V (Static React + TypeScript)
 
-Full-stack **MERN + TypeScript** portfolio website & CMS for **Nithinprabu V — Founder @ Nuvam Infotech Pvt Ltd**, adapted from the **Portfolio — Tomasz Gajda (Community)** Figma template (CC BY 4.0).
+Pure **static website** portfolio for **Nithinprabu V — Founder @ Nuvam Infotech Pvt Ltd** with **zero server or database required**. Built with **React 18 + Vite + TypeScript + Vanilla CSS** and adapted from the **Portfolio — Tomasz Gajda (Community)** Figma template (CC BY 4.0).
 
-## Features
+## Features (100% Client-Side)
 
-- **Frontend (`client/` — React 18 + Vite + TypeScript + Vanilla CSS)**
-  - Asymmetric diagonal split Hero (`49.7%` → `40.3%`) with transparent PNG cutout portrait (`hero-portrait.png`), `NV` geometric monogram logo, and misty-dusk mobile hero variant
-  - Sticky scroll-aware navbar with active-section scroll-spy highlighting & `Escape`-dismissible mobile menu drawer
-  - **IT BERRIES** dark `#1D1D1D` panel with tilted `IT` badge watermark & case study modal
-  - **ABOUT ME** radial-gradient surface, boxed `6px` title, expandable bio, `separatorBlack 2` divider, and 2+1 service cards (`DESIGN`, `DEVELOPMENT`, `MAINTENANCE`)
-  - **SKILLS** 4-column centered grids (`USING NOW:`, `LEARNING:`, `OTHER SKILLS:`) with 16 custom SVG icons
-  - **PORTFOLIO** misty mountain banner, `#1A1A1A` filter bar (`ALL` / `CODED` / `DESIGNED`) querying `/api/projects`, gapless 3×2 grid with touch tap-to-toggle overlay, case study modal, and closing bar
-  - **CONTACT** form with heavy `5px` L-shaped borders, inline validation, live character counter, and MongoDB persistence
-  - **FOOTER** `#1A1A1A` band with `BACK TO TOP`, 4 outlined social icons, copyright & full **Admin CMS** trigger
+- **Asymmetric Diagonal Hero**: `NV` geometric monogram, transparent PNG portrait cutout (`hero-portrait.png`) on `#000000`, sharp `#C4C4C4` social tiles, and misty-dusk mobile hero variant
+- **Sticky Scroll-Spy Navbar**: Transparent over Hero, solid `#000000` after scroll, active section underlines, and `Escape`-dismissible mobile menu drawer
+- **IT BERRIES Banner**: `#1D1D1D` band with tilted `IT` badge watermark & case study modal
+- **About Me & Services**: Boxed `6px` title, expandable bio (`EXPLORE` / `SHOW LESS`), `separatorBlack 2` dividers, and `DESIGN` / `DEVELOPMENT` / `MAINTENANCE` 2+1 grid
+- **Skills**: Centered 4-column grids (`USING NOW:`, `LEARNING:`, `OTHER SKILLS:`) with 16 custom SVG icons
+- **Portfolio**: Misty mountain banner, `#1A1A1A` filter bar (`ALL` / `CODED` / `DESIGNED`), gapless 3×2 grid with touch tap-to-toggle overlays, and `MORE` case study modal
+- **Contact Form**: Heavy `5px` L-rule inputs, inline validation, and live character counter — saves inquiries in browser `localStorage` and displays them inside Admin CMS
+- **Built-in Static Admin CMS** (`Admin CMS` link in Footer, persisted in `localStorage`):
+  - **Stats Bar**: Mode (`STATIC`), Projects, Skills, Unread Messages
+  - **Messages**: Filter (`All` / `Unread` / `Read` / `Archived`), search, Read/Unread/Archive/Delete
+  - **Profile**: Edit Hero, `NV` logo, portrait upload (auto-compressed Data URL) or URL, IT Berries, About & Services, Contact, Social Links, Footer copyright
+  - **Projects**: Create / Edit / Delete, multi-tag (`CODED` & `DESIGNED`), tech stack CSV, image upload/URL, ordering, Featured & Always-show-overlay toggles
+  - **Skills**: Create / Edit / Delete with live SVG icon preview & 2-line `\n` labels
+  - **Security & Backup**: Local SHA-256 passcode rotation, **Export JSON**, **Import JSON**, and **Reset Defaults**
 
-- **Backend (`server/` — Node.js + Express + Mongoose + Zod + JWT + TypeScript)**
-  - Public endpoints: `GET /api/health`, `GET /api/portfolio`, `GET /api/profile`, `GET /api/skills`, `GET /api/projects?tag=all|coded|designed`, `GET /api/projects/:slug`, `POST /api/contact`
-  - Security: Helmet headers, CORS, Zod request validation, JWT auth, bcrypt hashing, and in-memory rate limiting on `/api/contact` and `/api/admin/login`
-  - Full **Admin CMS** endpoints (`/api/admin/*`, Bearer JWT required):
-    - `GET /api/admin/stats` — Live DB status & counts
-    - `GET /api/admin/messages?status=...`, `PATCH /api/admin/messages/:id`, `DELETE /api/admin/messages/:id` — Filterable inquiry inbox (unread/read/archived)
-    - `PATCH /api/admin/profile` — Full Hero, IT Berries, About, Services, Contact, Social Links & Footer editor
-    - `POST / PUT / DELETE /api/admin/projects` — Multi-tag (`coded`/`designed`), tech stack, ordering, case study, and overlay controls (409 on duplicate slug)
-    - `POST / PUT / DELETE /api/admin/skills` — Full create/edit/delete with live SVG icon picker
-    - `POST /api/admin/upload` — Validated PNG/JPEG/WebP image uploads (≤ 5 MB) served at `/uploads`
-    - `POST /api/admin/change-password` — Admin password rotation
-    - `GET /api/admin/export` — Downloadable JSON backup snapshot
+> **Default Local Admin CMS Login**: `admin@nuvaminfotech.com` / `ChangeMe123!`  
+> Because this is a pure static site with no server, Admin CMS edits and contact messages are stored in each browser's `localStorage`. To permanently publish updated content for all visitors, edit `client/src/data/fallback.ts` and redeploy.
 
-## Quick Start
+## Local Development
 
-1. **Install dependencies**
-   ```bash
-   npm run install:all
-   ```
+```bash
+npm run install:all
+npm run dev
+```
 
-2. **Start MongoDB** (Docker)
-   ```bash
-   docker compose up -d
-   ```
+Typecheck & build:
+```bash
+npm run typecheck
+npm run build
+```
 
-3. **Configure environment**
-   ```bash
-   cp server/.env.example server/.env
-   ```
+Output directory: `client/dist/`
 
-4. **Seed MongoDB**
-   ```bash
-   npm run seed
-   ```
+## Deploy on Render (Static Site — Free)
 
-5. **Run in development**
-   ```bash
-   npm run dev
-   ```
-   - Frontend: `http://localhost:5173`
-   - Backend API: `http://localhost:5000`
+1. Go to **dashboard.render.com** → **`+ New`** → **`Static Site`**.
+2. Connect **`Nithinhelloweb/Portfolio-Nithin`**.
+3. Set:
+   - **Branch**: `main`
+   - **Root Directory**: *(leave blank)*
+   - **Build Command**: `npm run build`
+   - **Publish Directory**: `client/dist`
+4. Click **Create Static Site**. Zero environment variables and zero database needed!
 
-6. **Typecheck, build & run production**
-   ```bash
-   npm run typecheck
-   npm run build
-   npm start
-   ```
-
-## Admin CMS
-
-Click **Admin CMS** in the footer and sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `server/.env` (defaults in `server/.env.example`: `admin@portfolio.local` / `ChangeMe123!`).
+*(Under **Redirects/Rewrites**, `client/public/_redirects` already provides `/* /index.html 200` for SPA routing.)*
 
 ## Attribution
 
-Design layout adapted from **Portfolio — Tomasz Gajda (@nerooc)** on Figma Community, licensed under **CC BY 4.0**.
+Design layout adapted from **Portfolio — Tomasz Gajda (@nerooc)** on Figma Community, licensed under **CC BY 4.0**. The previous MERN + MongoDB version remains preserved in git history (`f53521a`).

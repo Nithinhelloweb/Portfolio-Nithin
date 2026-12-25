@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchPortfolio } from './api';
 import { About } from './components/About';
 import { AdminModal } from './components/AdminModal';
 import { Contact } from './components/Contact';
@@ -10,28 +9,17 @@ import { Navbar } from './components/Navbar';
 import { Portfolio } from './components/Portfolio';
 import { ProjectModal, type ModalPayload } from './components/ProjectModal';
 import { Skills } from './components/Skills';
-import { FALLBACK_DATA } from './data/fallback';
+import { loadPortfolio } from './store';
 import type { PortfolioPayload, Project } from './types';
 
 export default function App() {
-  const [data, setData] = useState<PortfolioPayload>(FALLBACK_DATA);
-  const [liveDb, setLiveDb] = useState(false);
+  const [data, setData] = useState<PortfolioPayload>(() => loadPortfolio());
   const [modal, setModal] = useState<ModalPayload | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
 
-  const loadData = useCallback(async () => {
-    try {
-      const payload = await fetchPortfolio();
-      setData(payload);
-      setLiveDb(true);
-    } catch {
-      setLiveDb(false);
-    }
+  const reloadData = useCallback(() => {
+    setData(loadPortfolio());
   }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
 
   useEffect(() => {
     document.title = `${data.profile.name} — ${data.profile.role}`;
@@ -74,7 +62,6 @@ export default function App() {
 
         <Portfolio
           initialProjects={data.projects}
-          liveDb={liveDb}
           onOpenProject={handleOpenProject}
         />
 
@@ -93,7 +80,7 @@ export default function App() {
         profile={data.profile}
         skills={data.skills}
         projects={data.projects}
-        onDataChanged={loadData}
+        onDataChanged={reloadData}
       />
     </>
   );

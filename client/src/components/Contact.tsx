@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { submitContact } from '../api';
+import { saveContactMessage } from '../store';
 import type { Profile } from '../types';
 import { SectionDivider } from './Icons';
 
@@ -17,7 +17,7 @@ export function Contact({ profile }: ContactProps) {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setFeedback(null);
 
@@ -36,7 +36,7 @@ export function Contact({ profile }: ContactProps) {
 
     setSubmitting(true);
     try {
-      const res = await submitContact({
+      const res = saveContactMessage({
         name: name.trim(),
         email: email.trim(),
         phone: phone.trim(),
@@ -50,7 +50,7 @@ export function Contact({ profile }: ContactProps) {
     } catch (err) {
       setFeedback({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Unable to send message right now.',
+        text: err instanceof Error ? err.message : 'Unable to save message right now.',
       });
     } finally {
       setSubmitting(false);

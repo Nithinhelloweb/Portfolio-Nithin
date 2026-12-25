@@ -1,10 +1,8 @@
-import { useState } from 'react';
-import { fetchProjects } from '../api';
+import { useMemo, useState } from 'react';
 import type { Project } from '../types';
 
 interface PortfolioProps {
   initialProjects: Project[];
-  liveDb: boolean;
   onOpenProject: (project: Project) => void;
 }
 
@@ -16,40 +14,20 @@ const TABS: { key: FilterKey; label: string }[] = [
   { key: 'designed', label: 'DESIGNED' },
 ];
 
-export function Portfolio({ initialProjects, liveDb, onOpenProject }: PortfolioProps) {
+export function Portfolio({ initialProjects, onOpenProject }: PortfolioProps) {
   const [activeTab, setActiveTab] = useState<FilterKey>('all');
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
-  const [loading, setLoading] = useState(false);
   const [tappedSlug, setTappedSlug] = useState<string | null>(null);
 
-  const handleTabChange = async (tab: FilterKey) => {
+  const visibleProjects = useMemo(() => {
+    const sorted = [...initialProjects].sort((a, b) => a.order - b.order);
+    if (activeTab === 'all') return sorted;
+    return sorted.filter((p) => p.tags.includes(activeTab));
+  }, [initialProjects, activeTab]);
+
+  const handleTabChange = (tab: FilterKey) => {
     setActiveTab(tab);
     setTappedSlug(null);
-    if (liveDb) {
-      setLoading(true);
-      try {
-        const filtered = await fetchProjects(tab);
-        setProjects(filtered);
-      } catch {
-        setProjects(
-          tab === 'all'
-            ? initialProjects
-            : initialProjects.filter((p) => p.tags.includes(tab))
-        );
-      } finally {
-        setLoading(false);
-      }
-    } else {
-      setProjects(
-        tab === 'all'
-          ? initialProjects
-          : initialProjects.filter((p) => p.tags.includes(tab))
-      );
-    }
   };
-
-  const visibleProjects =
-    activeTab === 'all' && !loading ? initialProjects : projects;
 
   return (
     <section className="portfolio" id="portfolio" aria-labelledby="portfolio-heading">
@@ -81,9 +59,7 @@ export function Portfolio({ initialProjects, liveDb, onOpenProject }: PortfolioP
       </div>
 
       <div className="portfolio__grid">
-        {loading ? (
-          <div className="portfolio__empty">Loading projects...</div>
-        ) : visibleProjects.length === 0 ? (
+        {visibleProjects.length === 0 ? (
           <div className="portfolio__empty">No projects match this filter.</div>
         ) : (
           visibleProjects.map((project) => {

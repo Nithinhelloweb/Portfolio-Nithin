@@ -1,21 +1,26 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
-  adminChangePassword,
-  adminCreateProject,
-  adminCreateSkill,
-  adminDeleteMessage,
-  adminDeleteProject,
-  adminDeleteSkill,
-  adminExportBackup,
-  adminFetchMessages,
-  adminFetchStats,
-  adminLogin,
-  adminUpdateMessageStatus,
-  adminUpdateProfile,
-  adminUpdateProject,
-  adminUpdateSkill,
-  adminUploadImage,
-} from '../api';
+  changeAdminPassword,
+  compressImageToDataUrl,
+  createProject,
+  createSkill,
+  deleteMessage,
+  deleteProject,
+  deleteSkill,
+  exportBackupBlob,
+  getAdminEmail,
+  getAdminStats,
+  hasAdminSession,
+  importBackupJson,
+  loadMessages,
+  loginAdmin,
+  logoutAdmin,
+  resetPortfolioToDefaults,
+  updateMessageStatus,
+  updateProfile,
+  updateProject,
+  updateSkill,
+} from '../store';
 import type {
   AdminStats,
   ContactMessage,
@@ -35,7 +40,7 @@ interface AdminModalProps {
   profile: Profile;
   skills: Skill[];
   projects: Project[];
-  onDataChanged: () => Promise<void>;
+  onDataChanged: () => void;
 }
 
 type TabKey = 'messages' | 'profile' | 'projects' | 'skills' | 'security';
@@ -60,15 +65,6 @@ const SKILL_ICON_OPTIONS = [
   'c',
 ];
 
-async function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Could not read selected file.'));
-    reader.readAsDataURL(file);
-  });
-}
-
 export function AdminModal({
   open,
   onClose,
@@ -77,8 +73,8 @@ export function AdminModal({
   projects,
   onDataChanged,
 }: AdminModalProps) {
-  const [token, setToken] = useState<string>(() => localStorage.getItem('portfolio_admin_token') || '');
-  const [email, setEmail] = useState('admin@portfolio.local');
+  const [signedIn, setSignedIn] = useState<boolean>(() => hasAdminSession());
+  const [email, setEmail] = useState(() => getAdminEmail());
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [tab, setTab] = useState<TabKey>('messages');
@@ -89,7 +85,6 @@ export function AdminModal({
   const [msgQuery, setMsgQuery] = useState('');
   const [uploading, setUploading] = useState(false);
 
-  // Profile form state (all sections)
   const [draftProfile, setDraftProfile] = useState<Profile>(profile);
 
   // Project create/edit state
@@ -115,7 +110,7 @@ export function AdminModal({
   const [skillIconKey, setSkillIconKey] = useState('react');
   const [skillOrder, setSkillOrder] = useState<number>(1);
 
-  // Password change state
+  // Passcode change state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -133,22 +128,15 @@ export function AdminModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, onClose]);
 
-  const refreshAdminData = async (activeToken: string) => {
-    const [msgs, s] = await Promise.all([
-      adminFetchMessages(activeToken),
-      adminFetchStats(activeToken),
-    ]);
-    setMessages(msgs);
-    setStats(s);
+  const refreshAdminData = () => {
+    setMessages(loadMessages());
+    setStats(getAdminStats());
   };
 
   useEffect(() => {
-    if (!open || !token) return;
-    refreshAdminData(token).catch(() => {
-      setToken('');
-      localStorage.removeItem('portfolio_admin_token');
-    });
-  }, [open, token]);
+    if (!open || !signedIn) return;
+    refreshAdminData();
+  }, [open, signedIn]);
 
   const filteredMessages = useMemo(() => {
     const q = msgQuery.trim().toLowerCase();
@@ -173,9 +161,8 @@ export function AdminModal({
     e.preventDefault();
     setAuthError('');
     try {
-      const res = await adminLogin(email, password);
-      setToken(res.token);
-      localStorage.setItem('portfolio_admin_token', res.token);
+      await loginAdmin(email, password);
+      setSignedIn(true);
       setPassword('');
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Login failed');
@@ -183,8 +170,8 @@ export function AdminModal({
   };
 
   const handleLogout = () => {
-    setToken('');
-    localStorage.removeItem('portfolio_admin_token');
+    logoutAdmin();
+    setSignedIn(false);
     setMessages([]);
     setStats(null);
     setStatusMsg(null);
@@ -196,10 +183,9 @@ export function AdminModal({
     setUploading(true);
     setStatusMsg(null);
     try {
-      const dataUrl = await fileToDataUrl(file);
-      const uploaded = await adminUploadImage(token, dataUrl, file.name);
-      onUrl(uploaded.url);
-      showOk(`Image uploaded (${Math.round(uploaded.size / 1024)} KB). Save to apply.`);
+      const dataUrl = await compressImageToDataUrl(file);
+      onUrl(dataUrl);
+      showOk('Image embedded locally. Click Save to apply.');
     } catch (err) {
       showErr(err, 'Image upload failed.');
     } finally {
@@ -208,11 +194,11 @@ export function AdminModal({
     }
   };
 
-  const handleSaveProfile = async (e: FormEvent) => {
+  const handleSaveProfile = (e: FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
     try {
-      await adminUpdateProfile(token, {
+      updateProfile({
         greeting: draftProfile.greeting,
         name: draftProfile.name,
         role: draftProfile.role,
@@ -233,10 +219,11 @@ export function AdminModal({
         socialLinks: draftProfile.socialLinks,
         footerCopyright: draftProfile.footerCopyright,
       });
-      await onDataChanged();
-      showOk('All profile changes saved to MongoDB.');
+      onDataChanged();
+      refreshAdminData();
+      showOk('All profile changes saved locally.');
     } catch (err) {
-      showErr(err, 'Failed to update profile.');
+      showErr(err, 'Failed to save profile.');
     }
   };
 
@@ -299,7 +286,7 @@ export function AdminModal({
     );
   };
 
-  const handleSaveProject = async (e: FormEvent) => {
+  const handleSaveProject = (e: FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
     const payload = {
@@ -307,7 +294,7 @@ export function AdminModal({
       title: projTitle.trim(),
       subtitle: projSubtitle.trim(),
       description: projDesc.trim(),
-      fullCaseStudy: (projCaseStudy.trim() || projDesc.trim()),
+      fullCaseStudy: projCaseStudy.trim() || projDesc.trim(),
       tags: projTags,
       techStack: projTechCsv
         .split(',')
@@ -323,14 +310,15 @@ export function AdminModal({
 
     try {
       if (editingProjectId) {
-        await adminUpdateProject(token, editingProjectId, payload);
-        showOk('Project updated in MongoDB.');
+        updateProject(editingProjectId, payload);
+        showOk('Project updated.');
       } else {
-        await adminCreateProject(token, payload);
-        showOk('Project added to MongoDB.');
+        createProject(payload);
+        showOk('Project added.');
       }
       resetProjectForm();
-      await Promise.all([onDataChanged(), refreshAdminData(token)]);
+      onDataChanged();
+      refreshAdminData();
     } catch (err) {
       showErr(err, 'Failed to save project.');
     }
@@ -353,12 +341,11 @@ export function AdminModal({
     setStatusMsg(null);
   };
 
-  const handleSaveSkill = async (e: FormEvent) => {
+  const handleSaveSkill = (e: FormEvent) => {
     e.preventDefault();
     setStatusMsg(null);
-    const normalizedName = skillName.trim().replace(/\\n/g, '\n');
     const payload = {
-      name: normalizedName,
+      name: skillName.trim().replace(/\\n/g, '\n'),
       category: skillCategory,
       iconKey: skillIconKey.trim(),
       order: Number(skillOrder) || 0,
@@ -366,14 +353,15 @@ export function AdminModal({
 
     try {
       if (editingSkillId) {
-        await adminUpdateSkill(token, editingSkillId, payload);
-        showOk('Skill updated in MongoDB.');
+        updateSkill(editingSkillId, payload);
+        showOk('Skill updated.');
       } else {
-        await adminCreateSkill(token, payload);
-        showOk('Skill added to MongoDB.');
+        createSkill(payload);
+        showOk('Skill added.');
       }
       resetSkillForm();
-      await Promise.all([onDataChanged(), refreshAdminData(token)]);
+      onDataChanged();
+      refreshAdminData();
     } catch (err) {
       showErr(err, 'Failed to save skill.');
     }
@@ -383,34 +371,53 @@ export function AdminModal({
     e.preventDefault();
     setStatusMsg(null);
     if (newPassword !== confirmPassword) {
-      setStatusMsg({ type: 'err', text: 'New passwords do not match.' });
+      setStatusMsg({ type: 'err', text: 'New passcodes do not match.' });
       return;
     }
     try {
-      const res = await adminChangePassword(token, currentPassword, newPassword);
+      const msg = await changeAdminPassword(currentPassword, newPassword);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      showOk(res.message);
+      showOk(msg);
     } catch (err) {
-      showErr(err, 'Failed to change password.');
+      showErr(err, 'Failed to update passcode.');
     }
   };
 
-  const handleExport = async () => {
+  const handleExport = () => {
+    const blob = exportBackupBlob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showOk('JSON backup downloaded.');
+  };
+
+  const handleImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
     setStatusMsg(null);
     try {
-      const blob = await adminExportBackup(token);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showOk('JSON backup downloaded.');
+      const text = await file.text();
+      importBackupJson(text);
+      onDataChanged();
+      refreshAdminData();
+      showOk('JSON backup imported successfully.');
     } catch (err) {
-      showErr(err, 'Export failed.');
+      showErr(err, 'Failed to import JSON backup.');
+    } finally {
+      e.target.value = '';
     }
+  };
+
+  const handleReset = () => {
+    resetPortfolioToDefaults();
+    onDataChanged();
+    refreshAdminData();
+    showOk('Portfolio content reset to default static data.');
   };
 
   return (
@@ -432,12 +439,12 @@ export function AdminModal({
         </button>
 
         <div className="modal-card__body">
-          <p className="modal-card__kicker">MERN + TypeScript CMS</p>
+          <p className="modal-card__kicker">Static Client-Side CMS (localStorage)</p>
           <h3 id="admin-title" className="modal-card__title">
             PORTFOLIO ADMIN
           </h3>
 
-          {!token ? (
+          {!signedIn ? (
             <form className="admin-form" onSubmit={handleLogin}>
               <label className="admin-label">
                 Admin Email
@@ -450,16 +457,20 @@ export function AdminModal({
                 />
               </label>
               <label className="admin-label">
-                Password
+                Passcode
                 <input
                   type="password"
                   className="admin-input"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="From server .env ADMIN_PASSWORD"
+                  placeholder="Default: ChangeMe123!"
                   required
                 />
               </label>
+              <p style={{ fontSize: '0.78rem', color: '#555' }}>
+                Static mode stores edits and inquiries inside this browser&apos;s <code>localStorage</code>.
+                Use Export/Import JSON in Security to move changes across devices.
+              </p>
               {authError && <p className="contact__feedback contact__feedback--error">{authError}</p>}
               <div>
                 <button type="submit" className="bar-btn">
@@ -469,13 +480,10 @@ export function AdminModal({
             </form>
           ) : (
             <>
-              {/* Live Overview Stats */}
               <div className="admin-stats">
                 <div className="admin-stat">
-                  <span className="admin-stat__label">MongoDB</span>
-                  <strong className="admin-stat__value">
-                    {stats?.dbConnected ? 'LIVE' : 'OFFLINE'}
-                  </strong>
+                  <span className="admin-stat__label">Mode</span>
+                  <strong className="admin-stat__value">STATIC</strong>
                 </div>
                 <div className="admin-stat">
                   <span className="admin-stat__label">Projects</span>
@@ -532,7 +540,6 @@ export function AdminModal({
                 </p>
               )}
 
-              {/* 1. MESSAGES TAB */}
               {tab === 'messages' && (
                 <div>
                   <div className="admin-toolbar">
@@ -583,9 +590,9 @@ export function AdminModal({
                               <button
                                 type="button"
                                 className="admin-mini-btn"
-                                onClick={async () => {
-                                  await adminUpdateMessageStatus(token, msg._id, 'read');
-                                  await refreshAdminData(token);
+                                onClick={() => {
+                                  updateMessageStatus(msg._id, 'read');
+                                  refreshAdminData();
                                 }}
                               >
                                 Read
@@ -595,9 +602,9 @@ export function AdminModal({
                               <button
                                 type="button"
                                 className="admin-mini-btn"
-                                onClick={async () => {
-                                  await adminUpdateMessageStatus(token, msg._id, 'unread');
-                                  await refreshAdminData(token);
+                                onClick={() => {
+                                  updateMessageStatus(msg._id, 'unread');
+                                  refreshAdminData();
                                 }}
                               >
                                 Unread
@@ -607,9 +614,9 @@ export function AdminModal({
                               <button
                                 type="button"
                                 className="admin-mini-btn"
-                                onClick={async () => {
-                                  await adminUpdateMessageStatus(token, msg._id, 'archived');
-                                  await refreshAdminData(token);
+                                onClick={() => {
+                                  updateMessageStatus(msg._id, 'archived');
+                                  refreshAdminData();
                                 }}
                               >
                                 Archive
@@ -618,9 +625,9 @@ export function AdminModal({
                             <button
                               type="button"
                               className="admin-mini-btn admin-mini-btn--danger"
-                              onClick={async () => {
-                                await adminDeleteMessage(token, msg._id);
-                                await refreshAdminData(token);
+                              onClick={() => {
+                                deleteMessage(msg._id);
+                                refreshAdminData();
                               }}
                             >
                               Delete
@@ -633,7 +640,6 @@ export function AdminModal({
                 </div>
               )}
 
-              {/* 2. PROFILE TAB (FULL SITE CONTENT) */}
               {tab === 'profile' && (
                 <form className="admin-form" onSubmit={handleSaveProfile}>
                   <h4 className="admin-section-heading">Hero &amp; Brand</h4>
@@ -854,7 +860,6 @@ export function AdminModal({
                 </form>
               )}
 
-              {/* 3. PROJECTS TAB (CREATE + EDIT + DELETE + IMAGE UPLOAD) */}
               {tab === 'projects' && (
                 <div>
                   <form className="admin-form" onSubmit={handleSaveProject} style={{ marginBottom: 28 }}>
@@ -926,7 +931,7 @@ export function AdminModal({
                           className="admin-input"
                           value={projTechCsv}
                           onChange={(e) => setProjTechCsv(e.target.value)}
-                          placeholder="React.js, TypeScript, MongoDB"
+                          placeholder="React.js, TypeScript"
                         />
                       </label>
                     </div>
@@ -1048,9 +1053,10 @@ export function AdminModal({
                               <button
                                 type="button"
                                 className="admin-mini-btn admin-mini-btn--danger"
-                                onClick={async () => {
-                                  await adminDeleteProject(token, p._id!);
-                                  await Promise.all([onDataChanged(), refreshAdminData(token)]);
+                                onClick={() => {
+                                  deleteProject(p._id!);
+                                  onDataChanged();
+                                  refreshAdminData();
                                 }}
                               >
                                 Delete
@@ -1064,7 +1070,6 @@ export function AdminModal({
                 </div>
               )}
 
-              {/* 4. SKILLS TAB (CREATE + EDIT + DELETE + LIVE ICON PREVIEW) */}
               {tab === 'skills' && (
                 <div>
                   <form className="admin-form" onSubmit={handleSaveSkill} style={{ marginBottom: 28 }}>
@@ -1165,9 +1170,10 @@ export function AdminModal({
                               <button
                                 type="button"
                                 className="admin-mini-btn admin-mini-btn--danger"
-                                onClick={async () => {
-                                  await adminDeleteSkill(token, s._id!);
-                                  await Promise.all([onDataChanged(), refreshAdminData(token)]);
+                                onClick={() => {
+                                  deleteSkill(s._id!);
+                                  onDataChanged();
+                                  refreshAdminData();
                                 }}
                               >
                                 Delete
@@ -1181,13 +1187,12 @@ export function AdminModal({
                 </div>
               )}
 
-              {/* 5. SECURITY & BACKUP TAB */}
               {tab === 'security' && (
                 <div className="admin-form">
                   <form className="admin-form" onSubmit={handleChangePassword} style={{ marginBottom: 24 }}>
-                    <h4 className="admin-section-heading">Change Admin Password</h4>
+                    <h4 className="admin-section-heading">Change Local Passcode</h4>
                     <label className="admin-label">
-                      Current Password
+                      Current Passcode
                       <input
                         type="password"
                         className="admin-input"
@@ -1198,7 +1203,7 @@ export function AdminModal({
                     </label>
                     <div className="admin-row">
                       <label className="admin-label">
-                        New Password (min 8 chars)
+                        New Passcode (min 8 chars)
                         <input
                           type="password"
                           className="admin-input"
@@ -1209,7 +1214,7 @@ export function AdminModal({
                         />
                       </label>
                       <label className="admin-label">
-                        Confirm New Password
+                        Confirm New Passcode
                         <input
                           type="password"
                           className="admin-input"
@@ -1222,21 +1227,35 @@ export function AdminModal({
                     </div>
                     <div>
                       <button type="submit" className="bar-btn">
-                        UPDATE PASSWORD
+                        UPDATE PASSCODE
                       </button>
                     </div>
                   </form>
 
                   <div className="admin-subbox">
                     <h4 className="admin-section-heading" style={{ marginTop: 0 }}>
-                      Export Portfolio Backup
+                      Backup &amp; Restore Data (JSON)
                     </h4>
                     <p style={{ fontSize: '0.88rem', marginBottom: 14 }}>
-                      Download a complete JSON snapshot of your Profile, Skills, and Projects from MongoDB.
+                      Export your Profile, Skills, Projects, and Messages as JSON—or import a saved backup.
                     </p>
-                    <button type="button" className="bar-btn" onClick={handleExport}>
-                      DOWNLOAD JSON BACKUP
-                    </button>
+                    <div className="admin-item__actions" style={{ flexWrap: 'wrap' }}>
+                      <button type="button" className="bar-btn" onClick={handleExport}>
+                        EXPORT JSON
+                      </button>
+                      <label className="bar-btn" style={{ cursor: 'pointer' }}>
+                        IMPORT JSON
+                        <input
+                          type="file"
+                          accept="application/json"
+                          style={{ display: 'none' }}
+                          onChange={handleImport}
+                        />
+                      </label>
+                      <button type="button" className="bar-btn" onClick={handleReset}>
+                        RESET DEFAULTS
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
